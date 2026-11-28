@@ -1055,6 +1055,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#installing-and-uninstalling-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing and uninstalling plugins
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#publishing-your-plugin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2077,6 +2088,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#installing-and-uninstalling-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing and uninstalling plugins
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#publishing-your-plugin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2229,6 +2251,7 @@
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>www-data ALL=(ALL) NOPASSWD:/bin/systemctl status sample.service
 </span></code></pre></div>
 <p>Wildcards ('<code>*</code>') and regular expressions are supported by <code>sudoers</code> but <a href="https://www.sudo.ws/posts/2022/03/sudo-1.9.10-using-regular-expressions-in-the-sudoers-file/">care should be taken when using them</a>.</p>
+<p>When a plugin is installed from the <strong>System &gt; Plugins</strong> tab, RaspAP adds the rules in the <code>sudoers</code> key of its manifest to a separate file for you. See <a href="#installing-and-uninstalling-plugins">Installing and uninstalling plugins</a>.</p>
 <h2 id="multiple-instances">Multiple instances</h2>
 <p>The <code>PluginManager</code> is a managerial class responsible for locating, instantiating and coordinating plugins. Through the use of namespaces and object data persistence in <code>SamplePlugin</code>, any number of user plugins may be installed to <code>/plugins</code> and run concurrently.</p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="https://github.com/user-attachments/assets/2d156efe-8cfc-49e7-b682-219d2db4eeee" data-desc-position="bottom"><img alt="multiple-plugins" src="https://github.com/user-attachments/assets/2d156efe-8cfc-49e7-b682-219d2db4eeee" style="width:640px"></a></p>
@@ -2237,6 +2260,71 @@
 <p class="admonition-title">Note</p>
 <p>The <code>persistData()</code> function writes serialized data to the volatile <code>/tmp</code> directory which is cleared on each system boot. For this reason, it should not be used as a method of permanent data storage. However, this functionality roughly approximates PHP's <code>$_SESSION</code> object; the difference being that each plugin's data is isolated from other plugin instances.</p>
 </div>
+<h2 id="installing-and-uninstalling-plugins">Installing and uninstalling plugins</h2>
+<p>Plugins listed in the RaspAP <a href="https://github.com/RaspAP/plugins">plugins repository</a> may be installed from the <strong>System &gt; Plugins</strong> tab. Choose <strong>Details</strong> for a plugin, then <strong>Install now</strong>. For a plugin with an <code>install_path</code> of <code>plugins</code>, RaspAP downloads the release tagged with the plugin's <code>version</code> from its <code>plugin_uri</code>. A plugin bundled in <code>/plugins-available</code> is symlinked to <code>/plugins</code> instead. The installer then reads the <code>manifest.json</code> file in the plugin's root directory, which tells it what the plugin needs on the system:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>Plugin name. With spaces removed, it names the plugin's sudoers file: <code>/etc/sudoers.d/090_&lt;name&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>sudoers</code></td>
+<td>Rules added to the plugin's sudoers file. RaspAP checks them with <code>visudo</code> before installing the file.</td>
+</tr>
+<tr>
+<td><code>keys</code></td>
+<td>Repository keys and apt sources for third-party packages, each with <code>key_url</code>, <code>keyring</code>, <code>repo</code> and <code>sources</code>.</td>
+</tr>
+<tr>
+<td><code>dependencies</code></td>
+<td>An object whose keys are the apt packages to install. The version values are ignored.</td>
+</tr>
+<tr>
+<td><code>dpkgs</code></td>
+<td>Debian packages in the plugin's <code>dpkgs/</code> directory. The package for the device's architecture is installed.</td>
+</tr>
+<tr>
+<td><code>user_nonprivileged</code></td>
+<td>A non-privileged Linux user with a <code>name</code> and <code>pass</code>, created for the plugin.</td>
+</tr>
+<tr>
+<td><code>configuration</code></td>
+<td>Files copied from <code>source</code> in the plugin to <code>destination</code>. A relative destination is inside RaspAP's install directory.</td>
+</tr>
+<tr>
+<td><code>permissions</code></td>
+<td>The <code>owner</code>, <code>group</code> and <code>mode</code> set on a <code>file</code>.</td>
+</tr>
+<tr>
+<td><code>javascript</code></td>
+<td>JavaScript files copied to RaspAP's <code>app/js/plugins/</code> directory.</td>
+</tr>
+<tr>
+<td><code>services</code></td>
+<td>Optional. systemd services (<code>*.service</code>) that are stopped and disabled when the plugin is uninstalled.</td>
+</tr>
+</tbody>
+</table>
+<p>To remove a plugin, choose <strong>Installed</strong> next to the plugin, then <strong>Uninstall</strong>. The <strong>Uninstall</strong> button isn't available in monitor mode. RaspAP first stops and disables the plugin's services, then removes what it added to RaspAP itself:</p>
+<ol>
+<li>The plugin's sudoers file <code>/etc/sudoers.d/090_&lt;name&gt;</code>.</li>
+<li>The plugin directory in <code>/plugins</code>, or the symlink for a plugin installed from <code>/plugins-available</code>. The plugin stays in <code>/plugins-available</code>.</li>
+<li>The plugin's JavaScript files in <code>app/js/plugins/</code>.</li>
+</ol>
+<p>Packages, repository keys, users and configuration files are kept, because other software on the device may use them. You may remove these manually if they are no longer needed.</p>
+<p>The services to stop are those in the <code>services</code> key and any <code>.service</code> that the plugin's <code>sudoers</code> rules allow <code>www-data</code> to control with <code>systemctl</code>. For example, the rule <code>/bin/systemctl * sample.service</code> is enough for <code>sample.service</code>. If your plugin starts a service without such a rule, add it to <code>services</code> so the service doesn't keep running after the plugin is removed:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>"services": [
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    "sample.service"
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>],
+</span></code></pre></div>
+<p>RaspAP refuses to stop its own services and essential system services, such as <code>hostapd.service</code>, <code>lighttpd.service</code> or <code>ssh.service</code>.</p>
 <h2 id="publishing-your-plugin">Publishing your plugin</h2>
 <p>The <code>SamplePlugin</code> contains an "About" tab where you may provide author information, a description and link to your project. If you've authored a plugin you feel would be useful to the RaspAP community, you're encouraged to share it in the <code>SamplePlugin</code> repository's <a href="https://github.com/RaspAP/SamplePlugin/discussions">discussions</a>. </p>
 <h2 id="discussions">Discussions</h2>
@@ -2261,7 +2349,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 22, 2026 15:27:48 UTC">November 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 28, 2026 16:41:04 UTC">November 28, 2026</span>
   </span>
 
     
@@ -2279,6 +2367,11 @@
 
     
     <nav>
+      
+        <a href="https://github.com/officialasishkumar" class="md-author" title="@officialasishkumar">
+          
+          <img src="https://avatars.githubusercontent.com/u/87874775?v=4&amp;size=72" alt="officialasishkumar">
+        </a>
       
         <a href="https://github.com/billz" class="md-author" title="@billz">
           
