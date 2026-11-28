@@ -9,9 +9,9 @@ Developers can get started by following these steps:
 
 Find out more about our [coding style guidelines and recommended tools](https://github.com/RaspAP/raspap-webgui/blob/master/CONTRIBUTING.md).
 
-## Get Insiders
+## Sponsors
 RaspAP is free software, but powered by your support. If you find RaspAP useful for your personal or commercial projects, [become a sponsor](sponsor.md)
-and get access to [Alumni Lounge](sponsor.md#whats-in-it-for-me) in the :octicons-heart-fill-24:{: .heart } [Insiders repo](sponsor.md).
+and get access to :octicons-heart-fill-24:{: .heart } [Alumni Lounge](sponsor.md#whats-in-it-for-me).
 
 ## Discussions
 Questions or comments about the Quick start? Join the [discussion here](https://github.com/RaspAP/raspap-webgui/discussions/).
