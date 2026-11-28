@@ -133,7 +133,7 @@ Plugins listed in the RaspAP [plugins repository](https://github.com/RaspAP/plug
 | `name`               | Plugin name. With spaces removed, it names the plugin's sudoers file: `/etc/sudoers.d/090_<name>`.             |
 | `sudoers`            | Rules added to the plugin's sudoers file. RaspAP checks them with `visudo` before installing the file.        |
 | `keys`               | Repository keys and apt sources for third-party packages, each with `key_url`, `keyring`, `repo` and `sources`. |
-| `dependencies`       | Packages installed with `apt`, listed by name.                                                                |
+| `dependencies`       | An object whose keys are the apt packages to install. The version values are ignored.                         |
 | `dpkgs`              | Debian packages in the plugin's `dpkgs/` directory. The package for the device's architecture is installed.   |
 | `user_nonprivileged` | A non-privileged Linux user with a `name` and `pass`, created for the plugin.                                 |
 | `configuration`      | Files copied from `source` in the plugin to `destination`. A relative destination is inside RaspAP's install directory. |
@@ -141,7 +141,7 @@ Plugins listed in the RaspAP [plugins repository](https://github.com/RaspAP/plug
 | `javascript`         | JavaScript files copied to RaspAP's `app/js/plugins/` directory.                                              |
 | `services`           | Optional. systemd services (`*.service`) that are stopped and disabled when the plugin is uninstalled.        |
 
-To remove a plugin, choose **Details** for an installed plugin, then **Uninstall**. The **Uninstall** button isn't available in monitor mode. RaspAP first stops and disables the plugin's services, then removes what it added to RaspAP itself:
+To remove a plugin, choose **Installed** next to the plugin, then **Uninstall**. The **Uninstall** button isn't available in monitor mode. RaspAP first stops and disables the plugin's services, then removes what it added to RaspAP itself:
 
 1. The plugin's sudoers file `/etc/sudoers.d/090_<name>`.
 2. The plugin directory in `/plugins`, or the symlink for a plugin installed from `/plugins-available`. The plugin stays in `/plugins-available`.
