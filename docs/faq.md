@@ -28,6 +28,7 @@ If you would like to see a new FAQ that you feel would assist other users, [star
 * [My WiFi network disappeared and I can't access the web UI.](#webui)
 * [My custom hostapd.conf / php.ini is gone.](#custom)
 * [I changed the admin password and forgot what it was.](#password)
+* [Why am I asked to set a new admin password when I log in?](#passwordchange)
 * [RaspAP control panel works but there is no WiFi after reboot.](#nowifi)
 * [Bridged AP mode is unstable or clients can't connect.](#bridged)
 * [Managed mode AP doesn't work on the Pi Zero W.](#pizero-w)
@@ -301,7 +302,12 @@ The [installer](get-started/quick-installer.md) applies a "known good" [default 
 You are free to SSH in to restore those files to their rightful position. However, you may need to ensure that the RaspAP modifications are applied to your own custom configurations.
 
 ## <a name="password"></a>I changed the admin password and forgot what it was.
-Login credentials are stored in `/etc/raspap/raspap.auth`. The password is encrypted and cannot be edited manually. However, deleting this file with `sudo rm /etc/raspap/raspap.auth` will restore the default admin password.
+Login credentials are stored in `/etc/raspap/raspap.auth`. The password is encrypted and cannot be edited manually. However, deleting this file with `sudo rm /etc/raspap/raspap.auth` will restore the default admin password. After a limited number of logins with the default password, you will be [asked to set a new one](#passwordchange).
+
+## <a name="passwordchange"></a>Why am I asked to set a new admin password when I log in?
+RaspAP requires the administrator to replace the default `secret` password. Three logins with the default password are allowed; on the next one, the login dialog prompts you to set a new password of at least 8 characters before continuing. Choosing a new password on the **Authentication > Basic** tab before then avoids the prompt.
+
+The number of grace logins is set by `RASPI_AUTH_GRACE_LOGINS` in `config.php`. If you upgraded from an earlier version, your existing `config.php` won't have this setting, in which case the change is required on the first login with the default password. See [customizing the grace period](features-core/authentication.md#customizing-the-grace-period) for details.
 
 ## <a name="nowifi"></a>RaspAP control panel works but there is no WiFi after reboot.
 This problem often occurs when another program tries to reconfigure hostapd at startup. It can also happen when your RPi is configured as both a WiFi client and access point, also known as a [managed mode](features-experimental/ap-sta.md) AP. To address this, RaspAP has added a `systemd` init service to bring up networking services in a predictable order and timing after the Linux kernel is booted. You can check the status of this service with:

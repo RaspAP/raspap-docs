@@ -16,6 +16,30 @@ The default administrator credentials are:
 
 After performing the initial login, it is _strongly recommended_ to change these default credentials on the **Authentication > Basic** tab. This is a first-line defense against unauthorized users taking control of your wireless network.
 
+## Required password change
+RaspAP requires the administrator to replace the default password. A grace period of three logins with the default `secret` password is allowed, during which you may use RaspAP as usual. On the next login with the default password, the login dialog prompts you to **Set a new password** before continuing.
+
+Enter a new password of at least 8 characters, repeat it and choose **Save password**. You will then be taken to RaspAP's dashboard. Until the new password is saved, the rest of the interface is unavailable for this session; the only other option is to log out. The username is not changed by this step; you may change it at any time on the **Authentication > Basic** tab.
+
+!!! note "Note"
+    The grace period applies only to the administrator account. The [limited privilege user](#limited-privilege-user-role) is not prompted to change their password.
+
+Logins with the default password are counted in the file `/etc/raspap/raspap.logins`, so a reboot does not reset the count. The counter is removed once the default password is changed, either from the prompt described above or from the **Authentication > Basic** tab. If the default password is later [restored](#restoring-defaults), the full grace period applies again.
+
+### Customizing the grace period
+The number of logins allowed with the default password is set by the `RASPI_AUTH_GRACE_LOGINS` constant in RaspAP's [configuration file](../get-started/defaults.md#managing-config-values), `/var/www/html/includes/config.php`:
+
+```
+// Enable basic authentication for the web admin.
+define('RASPI_AUTH_ENABLED', true);
+define('RASPI_AUTH_GRACE_LOGINS', 3);
+```
+
+To change the grace period, edit this value. For example, setting it to `0` removes the grace period entirely, so the password change is required on the very first login. A larger value allows more logins before the change is required. The new value takes effect on the next login.
+
+!!! warning "Important"
+    If `RASPI_AUTH_GRACE_LOGINS` is not defined, no grace logins are allowed and the password change is required on the first login with the default password. This is the case for installs upgraded from an earlier version, since upgrades preserve your existing `config.php`. To restore the grace period on an upgraded install, add the `define('RASPI_AUTH_GRACE_LOGINS', 3);` line shown above to your `config.php`.
+
 ### How secure is RaspAP's login?
 The administrator login should not be considered secure on its own, especially over plain HTTP. This is because the username and password are sent over your network in plain text. Without an additional encryption layer, credentials are vulnerable to interception via man-in-the-middle (MITM) attacks or by packet sniffing.
 
@@ -74,7 +98,7 @@ Login credentials are stored in `/etc/raspap/raspap.auth`. The password is encry
 sudo rm /etc/raspap/raspap.auth
 ```
 
-This will restore the default admin login and password pair.
+This will restore the default admin login and password pair. As with a new install, the [password change](#required-password-change) will be required after the grace period of logins with the default password.
 
 !!! note Note
     RaspAP uses PHP's built-in `password_hash` function which leverages the Blowfish (`CRYPT_BLOWFISH`) algorithm. Blowfish is an adaptive hashing algorithm that is widely considered to be very secure.

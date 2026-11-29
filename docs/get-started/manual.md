@@ -644,7 +644,7 @@ After your device has restarted, search for wireless networks with your wireless
 The default username is "admin" and the default password is "secret".
 
 !!! warning "Important"
-    It is strongly recommended that you change these default login credentials in RaspAP's **Authentication** panel. APs managed by RaspAP in the wild have been administered by third parties with the default login.
+    It is strongly recommended that you change these default login credentials in RaspAP's **Authentication** panel. APs managed by RaspAP in the wild have been administered by third parties with the default login. After three logins with the default password, RaspAP will [require you to set a new one](../features-core/authentication.md#required-password-change).
 
 ## Discussions
 Questions or comments about RaspAP's manual install? Join the [discussions here](https://github.com/RaspAP/raspap-webgui/discussions/).

@@ -67,7 +67,7 @@ After completing either of these setup options, the wireless AP network will be 
 &nbsp;&nbsp;&nbsp;&nbsp;**Password:** ChangeMe  
 
 !!! warning "Post-Install action"
-    It is **strongly recommended** that your first post-install action is to change the default admin [authentication](../features-core/authentication.md) settings. Thereafter, your AP's [basic settings](../features-core/ap-basics.md) and many [advanced options](../features-core/ap-basics.md#advanced-options) are now ready to be modified by RaspAP.
+    It is **strongly recommended** that your first post-install action is to change the default admin [authentication](../features-core/authentication.md) settings. After three logins with the default password, RaspAP will [require you to set a new one](../features-core/authentication.md#required-password-change). Thereafter, your AP's [basic settings](../features-core/ap-basics.md) and many [advanced options](../features-core/ap-basics.md#advanced-options) are now ready to be modified by RaspAP.
 
 !!! tip "Tip"
     If this is _not_ a clean install or you are configuring a device with a non-standard [integration](../faq.md#integrations) try following the [manual installation](manual.md) instructions or deploy RaspAP in a [Docker container](docker.md).
