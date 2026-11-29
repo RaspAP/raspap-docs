@@ -283,6 +283,9 @@ Several [environment variables](https://docs.docker.com/compose/environment-vari
 | RASPAP_WEBGUI_PASS   | Admin password          | secret        |
 | RASPAP_WEBGUI_PORT   | Web user interface port | 80            |
 
+!!! note "Note"
+    If `RASPAP_WEBGUI_PASS` is left at the default `secret`, RaspAP will [require a new admin password](../features-core/authentication.md#required-password-change) after three logins.
+
 More fine-grained configuration is also possible through the use of the following prefixed environment variables, in the form `RASAPAP_[target]_[key]`: 
 
 | Environment Variable Prefix | Target File             |
