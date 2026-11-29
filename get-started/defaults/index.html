@@ -517,6 +517,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#customizing-the-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Customizing the interface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#networking-defaults" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1944,6 +1955,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#customizing-the-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Customizing the interface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#networking-defaults" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2041,22 +2063,63 @@ you will have a functional AP that you may then administer with RaspAP's web int
 <h2 id="configuration-directory">Configuration directory</h2>
 <p>To every extent possible, RaspAP's default settings are contained within the project's <code>/config</code> folder. The networking defaults, DNS servers, wireless regulatory data and so on are found here.
 In this way, the user may modify RaspAP's baseline application settings without touching code.</p>
-<p>The exception to this is <code>hostapd.conf</code> which is effectively rewritten depending on user input. This is due to the <a href="https://w1.fi/cgit/hostap/plain/hostapd/hostapd.conf">complexity of this configuration</a> relative to other services managed by the project.</p>
+<p>The exception to this is <code>hostapd.conf</code> which is effectively rewritten depending on user input. This is due to the <a href="https://w1.fi/cgit/hostap/plain/hostapd/hostapd.conf">complexity of this configuration</a> relative to other services managed by the project. The settings applied for each wireless mode (802.11 b/g/a/n/ac/ax/be) are themselves defined in the <code>hostapd</code> section of <code>defaults.json</code>, <a href="#networking-defaults">described below</a>.</p>
 <div class="admonition tip tip">
 <p class="admonition-title">Tip</p>
 <p>RaspAP has a mechanism that lets advanced users create their own <a href="../../features-core/ap-basics/#custom-user-settings">custom <code>hostapd</code> configuration</a>. These custom user settings are managed outside of RaspAP and are unmodified by the application. </p>
 </div>
-<p>Baseline configurations for <code>dhcpcd</code>, <code>dnsmasq</code> (described below) and bridged AP configurations are contained here.</p>
+<p>Baseline configurations for <code>dhcpcd</code> and <code>dnsmasq</code> (described below) are contained here, along with bridged AP configurations, ad blocking lists (<code>blocklists.json</code>), firewall rules (<code>iptables_rules.json</code>) and client device prototypes (<code>client_udev_prototypes.json</code>).</p>
 <h2 id="managing-config-values">Managing config values</h2>
 <p>The interface itself, default Linux file paths, and so on may be changed by modifying the project's configuration file <code>config.php</code>. </p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>The file <code>config/config.php</code> is copied during the installation to <code>includes/config.php</code> and ignored by Git. This way, users can modify <code>includes/config.php</code> without <code>git pull</code> or upgrades complaining about local changes. The file <code>includes/defaults.php</code> loads corresponding default values if they are not set.</p>
 </div>
-<p>For example, you can change the brand text that appears in the interface header simply by modifying the value of this constant:</p>
+<h2 id="customizing-the-interface">Customizing the interface</h2>
+<p>RaspAP's interface may be fully rebranded by modifying <code>includes/config.php</code>. The brand text, page title, logo and theme color can each be changed without touching code:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>define('RASPI_BRAND_TEXT', 'RaspAP');
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>define('RASPI_BRAND_TITLE', RASPI_BRAND_TEXT.' Admin Panel');
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>define('RASPI_BRAND_ICON', '');
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>define('RASPI_BRAND_COLOR', '#2b8080');
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>define('RASPI_UI_STATIC_LOGO', false);
 </span></code></pre></div>
-<p>RaspAP's interface may be further customized by changing the following values:</p>
+<div class="nowrap-keys">
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RASPI_BRAND_TEXT</code></td>
+<td>Name displayed in the navbar header and on the login page.</td>
+</tr>
+<tr>
+<td><code>RASPI_BRAND_TITLE</code></td>
+<td>Browser tab title. Defaults to the brand text followed by "Admin Panel".</td>
+</tr>
+<tr>
+<td><code>RASPI_BRAND_ICON</code></td>
+<td>Logo displayed in the navbar and on the login page. Leave empty to use the default RaspAP logo. Set it to an image path or URL (for example, <code>app/img/mylogo.png</code>) or to a <a href="https://fontawesome.com/icons">Font Awesome</a> class such as <code>fas fa-wifi</code>. Font Awesome icons inherit the theme color.</td>
+</tr>
+<tr>
+<td><code>RASPI_BRAND_COLOR</code></td>
+<td>Default theme color. Accepts hex, <code>rgb()</code>, <code>rgba()</code> or named CSS colors. Invalid values fall back to <code>#2b8080</code>.</td>
+</tr>
+<tr>
+<td><code>RASPI_UI_STATIC_LOGO</code></td>
+<td>Set to <code>true</code> to disable the animated wireless "pulse" of the default logo on the login page.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A color selected in <strong>System &gt; Theme</strong> is stored in a browser cookie and overrides <code>RASPI_BRAND_COLOR</code> for that browser.</p>
+</div>
+<p>RaspAP's interface may be further customized by enabling or disabling optional services with the following values:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>// Optional services, set to true to enable.
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>define('RASPI_WIFICLIENT_ENABLED', true);
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>define('RASPI_HOTSPOT_ENABLED', true);
@@ -2072,7 +2135,10 @@ In this way, the user may modify RaspAP's baseline application settings without 
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>define('RASPI_VNSTAT_ENABLED', true);
 </span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>define('RASPI_SYSTEM_ENABLED', true);
 </span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>define('RASPI_MONITOR_ENABLED', false);
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>define('RASPI_RESTAPI_ENABLED', false);
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>define('RASPI_PLUGINS_ENABLED', true);
 </span></code></pre></div>
+<p>Authentication for the web interface is controlled by <code>RASPI_AUTH_ENABLED</code>. <code>RASPI_AUTH_GRACE_LOGINS</code> sets the number of logins allowed with the default admin password before a password change is required, and <code>RASPI_SESSION_TIMEOUT</code> sets the period of inactivity, in seconds, after which a session expires.</p>
 <p>The constants defined for Linux configuration file paths are typical and needn't be changed, in most cases. However, you could easily do so simply by modifying this file.</p>
 <h2 id="networking-defaults">Networking defaults</h2>
 <p>The default AP interface used by RaspAP is <code>wlan0</code>. This is a typical setting if you are using the RPi's onboard wireless adapter. You can change this to a different interface by modifying
@@ -2086,10 +2152,10 @@ the following value in <code>config.php</code>:</p>
 <p>Default values for the <code>dnsmasq</code> and <code>dhcpcd</code> services can be modified as well. The file <code>config/defaults.json</code> was introduced with the <a href="https://github.com/RaspAP/raspap-webgui/releases/tag/2.6">version 2.6 release</a>. This file is copied during the installation to <code>/etc/raspap/networking/</code>, so any changes to it must be made at this location.</p>
 <p>The <code>defaults.json</code> file uses the standard JSON data-interchange format. For example, the default <code>dhcp</code> settings for <code>wlan0</code> are displayed below:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>"dhcp": {
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    "wlan0": { 
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>      "static ip_address": [ "10.3.141.1/24" ],
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    "wlan0": {
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>      "static ip_address": [ "10.3.141.1" ],
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>      "static routers": [ "10.3.141.1" ],
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>      "static domain_name_server": [ "1.1.1.1 8.8.8.8" ],
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>      "static domain_name_servers": [ "1.1.1.1 8.8.8.8" ],
 </span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>      "subnetmask": [ "255.255.255.0" ]
 </span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    }
 </span></code></pre></div>
@@ -2102,9 +2168,33 @@ the following value in <code>config.php</code>:</p>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>      "dhcp-range": [ "192.168.50.50,192.168.50.150,12h" ]
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    }
 </span></code></pre></div>
+<p>Defaults are also provided for the <code>wlan1</code>, <code>wlan2</code> and <code>eth0</code> interfaces, as well as <code>enx</code> and <code>wlx</code> entries which apply to USB adapters named after their MAC address (for example, <code>wlx00c0ca123456</code>).</p>
+<p>In addition to <code>dhcp</code> and <code>dnsmasq</code>, <code>defaults.json</code> contains the following sections:</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hostapd</code></td>
+<td>Settings applied for each wireless mode (802.11 b/g/a/n/ac/ax/be).</td>
+</tr>
+<tr>
+<td><code>wireguard</code></td>
+<td>Default WireGuard server and peer values.</td>
+</tr>
+<tr>
+<td><code>txpower</code></td>
+<td>Transmit power options, in dBm.</td>
+</tr>
+</tbody>
+</table>
 <p>These default settings are defined as fallback values. That is, if a user-defined value is missing these will be used in their place.</p>
 <h2 id="dns-servers">DNS servers</h2>
-<p>The list of hosted DNS servers available in the <strong>Upstream DNS servers</strong> panel in <strong>DHCP &gt; Advanced</strong> may be modified to suit your needs. The file <code>config/dns-servers.json</code> contains
+<p>The list of hosted DNS servers available in the <strong>Upstream DNS servers</strong> panel in <strong>DHCP &gt; Advanced</strong> may be modified to suit your needs. The file <code>config/dns-servers.json</code> in RaspAP's web root (for example, <code>/var/www/html/config/dns-servers.json</code>) contains
 a JSON formatted collection of hostnames and IPv4 addresses, like so:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>"Google": [
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    "8.8.4.4",
@@ -2115,12 +2205,13 @@ a JSON formatted collection of hostnames and IPv4 addresses, like so:</p>
 </span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    "208.67.222.222"
 </span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  ],
 </span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  "Quad9": [
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    "9.9.9.9"
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  ],
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    "9.9.9.9",
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    "149.112.112.112"
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  ],
 </span></code></pre></div>
 <p>Edits to this file in place will immediately be reflected in the user interface.</p>
 <h2 id="vpn-providers">VPN providers</h2>
-<p>RaspAP <a href="https://github.com/RaspAP/raspap-webgui/releases/tag/3.0">version 3.0</a> introduced beta support for a select number of <a href="../../features-experimental/providers/">VPN providers</a>. These services are largely defined in the <code>config/vpn-providers.json</code> file. An example provider definiton is shown below:</p>
+<p>RaspAP <a href="https://github.com/RaspAP/raspap-webgui/releases/tag/3.0">version 3.0</a> introduced support for a select number of <a href="../../features-experimental/providers/">VPN providers</a>. These services are largely defined in the <code>config/vpn-providers.json</code> file. An example provider definition is shown below:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>"id": 1,
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>"name": "ExpressVPN",
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>"bin_path": "/usr/bin/expressvpn",
@@ -2130,8 +2221,15 @@ a JSON formatted collection of hostnames and IPv4 addresses, like so:</p>
 </span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>   "countries": "list all",
 </span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>   "log": "diagnostics",
 </span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>   "version": "-v"
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>}
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>},
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>"regex": {
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>   "status": "\/not connected\/",
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>   "pattern": "\/^(.{2,5})\\s(?:.{1,28})(.{1,26}).*$\/",
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>   "replace": "$1,$2",
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>   "slice": 3
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>}
 </span></code></pre></div>
+<p>The <code>regex</code> object tells RaspAP how to parse the provider's CLI output: <code>status</code> matches the disconnected state, while <code>pattern</code> and <code>replace</code> extract the list of countries or locations. The optional <code>slice</code> value skips that number of header lines in the output.</p>
 <p>It is not necessary to modify these definitions, unless you would like to experiment by adding a provider not currently supported by RaspAP.</p>
 <h2 id="restoring-settings">Restoring settings</h2>
 <p>If you've modified RaspAP's default configuration and the AP no longer works as expected, the defaults may be restored by performing a system reset. From the <strong>System &gt; Tools</strong> tab, click or tap the <strong>Perform reset</strong> button. A dialog will appear to confirm this action.</p>
@@ -2159,7 +2257,7 @@ a JSON formatted collection of hostnames and IPv4 addresses, like so:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 17, 2025 21:43:36 UTC">August 17, 2025</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 29, 2026 19:31:51 UTC">November 29, 2026</span>
   </span>
 
     
@@ -2177,6 +2275,11 @@ a JSON formatted collection of hostnames and IPv4 addresses, like so:</p>
 
     
     <nav>
+      
+        <a href="https://github.com/billz" class="md-author" title="@billz">
+          
+          <img src="https://avatars.githubusercontent.com/u/229399?v=4&amp;size=72" alt="billz">
+        </a>
       
         <a href="https://github.com/ruralmeltdown" class="md-author" title="@ruralmeltdown">
           

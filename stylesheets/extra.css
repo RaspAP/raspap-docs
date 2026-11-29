@@ -22,3 +22,8 @@
   --md-primary-fg-color--light: #2b8080;
   --md-primary-fg-color--dark:  #90030C;
 }
+
+/* Keep config keys in the first column of a table on one line */
+.md-typeset .nowrap-keys td:first-child code {
+  white-space: nowrap;
+}
