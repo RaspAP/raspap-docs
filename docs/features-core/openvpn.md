@@ -18,6 +18,8 @@ To configure an OpenVPN client, upload a valid `.ovpn` file from your provider a
 3. Confirm that the OpenVPN client.conf uploaded successfully.
 4. Choose **Start OpenVPN**.
 
+If the private key in your `.ovpn` file is protected with a password, also enter it as described in [Encrypted private keys](#encrypted-private-keys).
+
 The video walkthrough below illustrates the steps of configuring an OpenVPN client from start to finish.
 
 <video width="640" height="480" controls>
@@ -58,6 +60,44 @@ often used with a private or self-hosted OpenVPN server.
 ![](https://user-images.githubusercontent.com/229399/113760359-68e75d80-9716-11eb-82ea-5ed1307e8496.png){: style="width:450px"}
 
 To use this method, upload an OpenVPN configuration file (.ovpn) with the certificate authority (CA) certficate, client certificate and client private key enclosed in tags as described above.
+
+### Encrypted private keys
+
+If the client private key in your configuration file is protected with a password, for example a key that begins with `-----BEGIN ENCRYPTED PRIVATE KEY-----`, OpenVPN needs this password to decrypt it. Without the password, the OpenVPN client fails to start. To provide it, follow these steps:
+
+1. Select **Certificates** as the authentication method.
+2. Enter the key's password in the **Private key password** field.
+3. Browse to your `.ovpn` file and choose **Save settings**.
+
+The password is saved together with the uploaded file, so it must be entered each time you upload a configuration file with an encrypted key. The field is optional and may be left empty for a key that isn't encrypted.
+
+RaspAP stores the password in `/etc/openvpn/client/<name>_keypass.conf`, where `<name>` is the name of your `.ovpn` file without its extension. This file is readable only by its owner. RaspAP then links it to `keypass.conf` and adds an `askpass keypass.conf` line to the configuration, replacing any existing `askpass` line. Activating a profile also activates its private key password, and deleting a profile removes it.
+
+!!! note "Note"
+    The private key password is not shown again on the OpenVPN page after it is saved. To change it, upload the configuration file again with the new password.
+
+## Removed configuration options
+
+The OpenVPN client runs as `root`. For this reason, when you upload a configuration file, RaspAP removes options that run programs or scripts, load code, write files or send local files to a remote server. If any of these options are found, RaspAP displays a warning that names them, for example:
+
+```
+Removed from OpenVPN configuration: script-security, up, down
+```
+
+The following options are removed:
+
+| Purpose | Options |
+|---|---|
+| Run programs or scripts | `up`, `down`, `route-up`, `route-pre-down`, `ipchange`, `tls-verify`, `auth-user-pass-verify`, `client-connect`, `client-disconnect`, `client-crresponse`, `learn-address`, `iproute`, `script-security` |
+| Load code | `plugin`, `engine`, `providers`, `pkcs11-providers` |
+| Write files, change directories or read another configuration file | `config`, `cd`, `chroot`, `tmp-dir`, `log`, `log-append`, `status`, `writepid`, `replay-persist`, `tls-export-cert`, `ifconfig-pool-persist` |
+| Control the management interface | `management` and every option that begins with `management-` |
+| Send a local file to the server or a proxy | `auth-user-pass` followed by a file name, `http-proxy` with a credentials file (other than `auto` or `auto-nct`), `socks-proxy` with a credentials file |
+
+The rest of the configuration is saved unchanged. Configuration files uploaded with a release earlier than RaspAP 3.5.9 are not modified; upload them again to remove these options. The following removed lines are common in files supplied by VPN providers:
+
+- `up` and `down` lines that run a script such as `/etc/openvpn/update-resolv-conf`, together with `script-security 2`. These scripts update the DNS servers of your device. To have AP clients use your provider's DNS servers, configure them in RaspAP as described in [Mitigating DNS leaks](#mitigating-dns-leaks).
+- `auth-user-pass` followed by the name of a file with your credentials. Enter your username and password on the OpenVPN page instead. RaspAP then adds `auth-user-pass login.conf` to the configuration itself.
 
 ## Mitigating DNS leaks
 
