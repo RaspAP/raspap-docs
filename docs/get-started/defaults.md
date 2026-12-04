@@ -73,7 +73,7 @@ define('RASPI_RESTAPI_ENABLED', false);
 define('RASPI_PLUGINS_ENABLED', true);
 ```
 
-Authentication for the web interface is controlled by `RASPI_AUTH_ENABLED`. `RASPI_AUTH_GRACE_LOGINS` sets the number of logins allowed with the default admin password before a password change is required, and `RASPI_SESSION_TIMEOUT` sets the period of inactivity, in seconds, after which a session expires.
+Authentication for the web interface is controlled by `RASPI_AUTH_ENABLED`. `RASPI_AUTH_GRACE_LOGINS` sets the number of logins allowed with the default admin password before a password change is required, and `RASPI_SESSION_TIMEOUT` sets the period of inactivity, in seconds, after which a session expires. The [failed login limit](../features-core/authentication.md#failed-login-limit) may be changed by adding `RASPI_LOGIN_MAX_FAILURES` (default `5`) and `RASPI_LOGIN_LOCK_TIME` (default `300` seconds) to this file.
 
 The constants defined for Linux configuration file paths are typical and needn't be changed, in most cases. However, you could easily do so simply by modifying this file.
 
