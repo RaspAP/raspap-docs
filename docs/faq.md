@@ -29,6 +29,7 @@ If you would like to see a new FAQ that you feel would assist other users, [star
 * [My custom hostapd.conf / php.ini is gone.](#custom)
 * [I changed the admin password and forgot what it was.](#password)
 * [Why am I asked to set a new admin password when I log in?](#passwordchange)
+* [The login says "Too many failed logins". What now?](#loginlimit)
 * [RaspAP control panel works but there is no WiFi after reboot.](#nowifi)
 * [Bridged AP mode is unstable or clients can't connect.](#bridged)
 * [Managed mode AP doesn't work on the Pi Zero W.](#pizero-w)
@@ -308,6 +309,11 @@ Login credentials are stored in `/etc/raspap/raspap.auth`. The password is encry
 RaspAP requires the administrator to replace the default `secret` password. Three logins with the default password are allowed; on the next one, the login dialog prompts you to set a new password of at least 8 characters before continuing. Choosing a new password on the **Authentication > Basic** tab before then avoids the prompt.
 
 The number of grace logins is set by `RASPI_AUTH_GRACE_LOGINS` in `config.php`. If you upgraded from an earlier version, your existing `config.php` won't have this setting, in which case the change is required on the first login with the default password. See [customizing the grace period](features-core/authentication.md#customizing-the-grace-period) for details.
+
+## <a name="loginlimit"></a>The login says "Too many failed logins". What now?
+By default, after five failed logins from the same client address, RaspAP refuses further logins from that address for five minutes, counted from the last failed login. Wait until this lock time has passed, then log in with the correct credentials. Other clients are not affected, and a successful login clears the count.
+
+The lock is not cleared by [restoring the default password](#password), so you will still need to wait before logging in with the default credentials. The number of failed logins and the lock time may be changed in `config.php`; see the [failed login limit](features-core/authentication.md#failed-login-limit) for details.
 
 ## <a name="nowifi"></a>RaspAP control panel works but there is no WiFi after reboot.
 This problem often occurs when another program tries to reconfigure hostapd at startup. It can also happen when your RPi is configured as both a WiFi client and access point, also known as a [managed mode](features-experimental/ap-sta.md) AP. To address this, RaspAP has added a `systemd` init service to bring up networking services in a predictable order and timing after the Linux kernel is booted. You can check the status of this service with:

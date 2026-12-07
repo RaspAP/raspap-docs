@@ -91,6 +91,30 @@ Previously, if a page was submitted after the session had expired, RaspAP would 
 
 This behavior is in line with many modern router implementations, which redirect an administrative user to a login page after a period of inactivity. This has the effect of enhancing security in the event the router is left unattended.
 
+## Failed login limit
+To slow down attempts to guess a password, RaspAP limits the number of failed logins. By default, after five failed logins from the same client address, further logins from that address are refused for five minutes (the lock time), counted from the last failed login. During this time the password is not checked, and the login dialog displays a message such as the following:
+
+```
+Too many failed logins. Try again in 5 minutes.
+```
+
+Other clients are not affected and may log in as usual. A successful login clears the count of failed logins for the client's address. If the lock time passes without a failed login from an address, its count also starts again from zero.
+
+The limit applies to the login dialog, including logins by the [limited privilege user](#limited-privilege-user-role), as well as to the **Admin login** on the **Authentication > Login** tab, which is displayed while the limited privilege user role is enabled.
+
+!!! note "Note"
+    Clients are identified by their IP address. If several clients connect to RaspAP from the same address, for example through a reverse proxy, they share a single count of failed logins.
+
+### Customizing the limit
+The number of failed logins and the lock time, in seconds, are set by the `RASPI_LOGIN_MAX_FAILURES` and `RASPI_LOGIN_LOCK_TIME` constants. These constants are not included in the default `config.php`. To change the limit, add them to RaspAP's [configuration file](../get-started/defaults.md#managing-config-values), `/var/www/html/includes/config.php`. For example, the following values allow ten failed logins and set a lock time of 15 minutes:
+
+```
+define('RASPI_LOGIN_MAX_FAILURES', 10);
+define('RASPI_LOGIN_LOCK_TIME', 900);
+```
+
+The new values take effect on the next login attempt. If these constants are not defined, the defaults of `5` failed logins and `300` seconds are used.
+
 ## Restoring defaults
 Login credentials are stored in `/etc/raspap/raspap.auth`. The password is encrypted and cannot be edited manually. If you've forgotten your admin login or wish to temporarily reset the defaults, you may do so by simply deleting this file:
 
