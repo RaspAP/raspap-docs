@@ -105,7 +105,7 @@ The `/system` API endpoint responds to the above request with several key pieces
 {
   "hostname": "raspberrypi",
   "uptime": "up 23 hours, 2 minutes",
-  "systime": "Sun 10 Mar 11:11:11 CET 2024",
+  "systime": "Thu 10 Dec 11:11:11 CET 2026",
   "usedMemory": 35.46,
   "usedDisk": 21.0,
   "processorCount": 4,
@@ -113,8 +113,8 @@ The `/system` API endpoint responds to the above request with several key pieces
   "systemLoadPercentage": 3.5,
   "systemTemperature": 46.16,
   "hostapdStatus": 1,
-  "operatingSystem": "Debian GNU/Linux 12 (bookworm)",
-  "kernelVersion": "6.1.0-rpi4-rpi-v8",
+  "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+  "kernelVersion": "6.18.4+rpt-rpi-v8",
   "rpiRevision": "Pi 3 Model B",
   "raspapVersion": "3.6.0"
 }
