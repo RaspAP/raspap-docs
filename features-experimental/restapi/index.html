@@ -1665,6 +1665,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Systemd service">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#earlier-installations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Earlier installations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2097,6 +2114,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Systemd service">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#earlier-installations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Earlier installations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2183,34 +2217,41 @@
 <p class="admonition-title">Tip</p>
 <p>The RestAPI is enabled by default in RaspAP's <a href="./#docker-support">Docker container</a>, so if you choose this option there is nothing more for you to do.</p>
 </div>
-<p>The Python language is a requirement for the RestAPI. The Quick installer will detect if Python is not installed on your system and install it for you (Python 3 is installed by default on Raspberry Pi OS). In addition, Python's package manager <code>pip</code> will also be installed. The following Python packages are requirements for the RestAPI:</p>
+<p>The Python language is a requirement for the RestAPI. The Quick installer will detect if Python is not installed on your system and install it for you (Python 3 is installed by default on Raspberry Pi OS). In addition, the <code>python3-venv</code> package will be installed. The following Python packages are requirements for the RestAPI:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>fastapi
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>uvicorn
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>psutil
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>python-dotenv
 </span></code></pre></div>
+<p>These packages are installed with <code>pip</code> into a Python virtual environment in <code>/etc/raspap/api/venv</code>, separate from the system's Python. The virtual environment is owned by <code>root</code>, so the RestAPI service can use it but cannot modify it.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>From Bookworm onwards, packages installed via <code>pip</code> must be installed into a Python Virtual Environment using <code>venv</code>. This has been introduced by the Python community, not by Raspberry Pi; see <a href="https://peps.python.org/pep-0668/">PEP 668</a> for more details. The Python modules listed above are installed system-wide with the <code>--break-system-packages</code> flag.</p>
+<p>From Bookworm onwards, packages installed via <code>pip</code> must be installed into a Python Virtual Environment using <code>venv</code>. This has been introduced by the Python community, not by Raspberry Pi; see <a href="https://peps.python.org/pep-0668/">PEP 668</a> for more details. Installing the RestAPI's packages in their own virtual environment meets this requirement, so the <code>--break-system-packages</code> flag is not used.</p>
 </div>
-<p>With the software requirements installed, the systemd <code>restapi.service</code> control file will be enabled on your system, as well as the RestAPI management UI: </p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Moving restapi systemd unit control file to /lib/systemd/system/
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Enabling RestAPI management option
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>[ ✓ ok ]
+<p>With the software requirements installed, the installer creates the <code>raspap-api</code> system user that runs the service, creates a random <a href="#generate-an-api-key">API key</a> and enables the systemd <code>restapi.service</code> control file, as well as the RestAPI management UI:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Setting restapi service user to raspap-api
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Moving restapi systemd unit control file to /lib/systemd/system/
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Creating a RestAPI key
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Enabling RestAPI management option
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>[ ✓ ok ]
 </span></code></pre></div>
 <p>Proceed with the Quick installer and accept the default <span class="keys"><kbd class="key-y">Y</kbd></span> prompt to reboot your system as a final step.</p>
 <h2 id="configuration">Configuration</h2>
 <p>Following a reboot, the RestAPI service should be up and running. You may check and control its current state by visiting RaspAP's <strong>&nbsp;<span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M224 0c35.3 0 64 21.5 64 48 0 10.4-4.4 20-12 27.9-6.6 6.9-12 15.3-12 24.9 0 15 12.2 27.2 27.2 27.2H336c26.5 0 48 21.5 48 48v44.8c0 15 12.2 27.2 27.2 27.2 9.5 0 18-5.4 24.9-12 7.9-7.5 17.5-12 27.9-12 26.5 0 48 28.7 48 64s-21.5 64-48 64c-10.4 0-20.1-4.4-27.9-12-6.9-6.6-15.3-12-24.9-12-15 0-27.2 12.2-27.2 27.2V464c0 26.5-21.5 48-48 48h-56.8c-12.8 0-23.2-10.4-23.2-23.2 0-9.2 5.8-17.3 13.2-22.8 11.6-8.7 18.8-20.7 18.8-34 0-26.5-28.7-48-64-48s-64 21.5-64 48c0 13.3 7.2 25.3 18.8 34 7.4 5.5 13.2 13.5 13.2 22.8 0 12.8-10.4 23.2-23.2 23.2H48c-26.5 0-48-21.5-48-48V343.2C0 330.4 10.4 320 23.2 320c9.2 0 17.3 5.8 22.8 13.2 8.7 11.6 20.7 18.8 34 18.8 26.5 0 48-28.7 48-64s-21.5-64-48-64c-13.3 0-25.3 7.2-34 18.8-5.5 7.4-13.5 13.2-22.8 13.2C10.4 256 0 245.6 0 232.8V176c0-26.5 21.5-48 48-48h108.8c15 0 27.2-12.2 27.2-27.2 0-9.5-5.4-18-12-24.9-7.5-7.9-12-17.5-12-27.9 0-26.5 28.7-48 64-48"></path></svg></span> RestAPI</strong> administration page. The <strong>Status</strong> tab will display the operational status of the <code>restapi.service</code>.</p>
 <h3 id="generate-an-api-key">Generate an API key</h3>
-<p>While the API server is operational, you must generate an API key to authenticate with the service before interacting with it. These steps are described below.</p>
+<p>Every request to the RestAPI must be authenticated with an API key; without a key, the service refuses all requests. The Quick installer creates a random 32-character key, so the <strong>API Key</strong> field on the <strong>Settings</strong> tab already holds a key after installation. You may replace it with a new key at any time, as described below.</p>
 <ol>
 <li>In the <strong>API Key</strong> field, use the magic icon <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="m263.4-27 14.8 36.8L315 24.6c3 1.2 5 4.2 5 7.4s-2 6.2-5 7.4l-36.8 14.8L263.4 91c-1.2 3-4.2 5-7.4 5s-6.2-2-7.4-5l-14.8-36.8L197 39.4c-3-1.2-5-4.2-5-7.4s2-6.2 5-7.4l36.8-14.8L248.6-27c1.2-3 4.2-5 7.4-5s6.2 2 7.4 5M110.7 41.7l21.5 50.1 50.1 21.5c5.9 2.5 9.7 8.3 9.7 14.7s-3.8 12.2-9.7 14.7l-50.1 21.5-21.5 50.1c-2.5 5.9-8.3 9.7-14.7 9.7s-12.2-3.8-14.7-9.7l-21.5-50.1-50.1-21.5C3.8 140.2 0 134.4 0 128s3.8-12.2 9.7-14.7l50.1-21.5 21.5-50.1C83.8 35.8 89.6 32 96 32s12.2 3.8 14.7 9.7M464 304c6.4 0 12.2 3.8 14.7 9.7l21.5 50.1 50.1 21.5c5.9 2.5 9.7 8.3 9.7 14.7s-3.8 12.2-9.7 14.7l-50.1 21.5-21.5 50.1c-2.5 5.9-8.3 9.7-14.7 9.7s-12.2-3.8-14.7-9.7l-21.5-50.1-50.1-21.5c-5.9-2.5-9.7-8.3-9.7-14.7s3.8-12.2 9.7-14.7l50.1-21.5 21.5-50.1c2.5-5.9 8.3-9.7 14.7-9.7M460 0c11 0 21.6 4.4 29.5 12.2l42.3 42.3C539.6 62.4 544 73 544 84s-4.4 21.6-12.2 29.5l-88.2 88.2-101.3-101.3 88.2-88.2C438.4 4.4 449 0 460 0M44.2 398.5l264.2-264.2 101.3 101.3-264.2 264.2C137.6 507.6 127 512 116 512s-21.6-4.4-29.5-12.2l-42.3-42.3C36.4 449.6 32 439 32 428s4.4-21.6 12.2-29.5"></path></svg></span> to generate a 32-character key.</li>
-<li>Alternatively, you may create your own key—just be sure it's of a sufficient length and complexity.</li>
+<li>Alternatively, you may create your own key—just be sure it's of a sufficient length and complexity. A key must be 8 to 128 characters long and may contain only letters, numbers and the characters <code>.</code> <code>_</code> <code>~</code> <code>+</code> <code>/</code> <code>=</code> <code>-</code>.</li>
 <li>Choose <strong>Save settings</strong>. Your API key is stored in <code>/etc/raspap/api/.env</code>.</li>
 <li>Copy your API key to the clipboard for use in the Authorization section.</li>
 </ol>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="https://github.com/RaspAP/raspap-webgui/assets/229399/07fd0203-0fec-4600-84f3-88dc013abcae" data-desc-position="bottom"><img alt="restapi-settings" src="https://github.com/RaspAP/raspap-webgui/assets/229399/07fd0203-0fec-4600-84f3-88dc013abcae" style="width:520px"></a></p>
 <p>The <code>restapi.service</code> will be automatically restarted when updating your API key. At this stage, you have a valid API key that may be used to authenticate with the RestAPI. This is described in the next section.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <code>.env</code> file may be read only by <code>root</code> and RaspAP's web interface. Since the <code>raspap-api</code> user cannot read it, <code>systemd</code> passes the key to the service through the drop-in file described in the <a href="#systemd-service">Systemd service</a> section.</p>
+</div>
 <h3 id="authorization">Authorization</h3>
 <p>Now, click or tap the RestAPI docs <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span> link to open the documentation in a new window. The API docs are fully interactive, meaning you may test any of the available endpoints and receive a valid server response. Begin by choosing the green <strong>Authorize &nbsp;<span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M128 96v64h128V96c0-35.3-28.7-64-64-64s-64 28.7-64 64m-64 64V96c0-70.7 57.3-128 128-128S320 25.3 320 96v64c35.3 0 64 28.7 64 64v224c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V224c0-35.3 28.7-64 64-64"></path></svg></span></strong> button, shown below:</p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="https://github.com/RaspAP/raspap-webgui/assets/229399/f5a1bd5d-8dda-4b94-96e5-94f159a2b85c" data-desc-position="bottom"><img alt="restapi-docs" src="https://github.com/RaspAP/raspap-webgui/assets/229399/f5a1bd5d-8dda-4b94-96e5-94f159a2b85c" style="width:520px"></a></p>
@@ -2231,49 +2272,69 @@
 <div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>{
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  "hostname": "raspberrypi",
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  "uptime": "up 23 hours, 2 minutes",
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  "systime": "Sun 10 Mar 11:11:11 CET 2024",
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  "systime": "Thu 10 Dec 11:11:11 CET 2026",
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  "usedMemory": 35.46,
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  "processorCount": 4,
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  "LoadAvg1Min": 0.14,
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  "systemLoadPercentage": 3.5,
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  "systemTemperature": 46.16,
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>  "hostapdStatus": 1,
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>  "operatingSystem": "Debian GNU/Linux 12 (bookworm)",
-</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  "kernelVersion": "6.1.0-rpi4-rpi-v8",
-</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>  "rpiRevision": "Pi 3 Model B"
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>}
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  "usedDisk": 21.0,
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  "processorCount": 4,
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  "LoadAvg1Min": 0.14,
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  "systemLoadPercentage": 3.5,
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>  "systemTemperature": 46.16,
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>  "hostapdStatus": 1,
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>  "kernelVersion": "6.18.4+rpt-rpi-v8",
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>  "rpiRevision": "Pi 3 Model B",
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>  "raspapVersion": "3.6.0"
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>}
 </span></code></pre></div>
 <p>The <code>hostapdStatus</code> indicates the current state of the Linux <code>hostapd</code> service, which provides the AP or hotspot. You may copy this data to the clipboard or download it from the test console, if you wish.</p>
 <h2 id="systemd-service">Systemd service</h2>
-<p>During the RestAPI <a href="./#installation">installation</a>, the Python modules installed by <code>pip</code> are stored in the current user's home directory. For the default <code>pi</code> user in Raspberry Pi OS, this path is <code>/home/pi/.local/bin</code>. In order for the <code>uvicorn</code> module to be found by Python, the <code>systemd</code> service control file specifies the <code>pi</code> user.</p>
-<p>If your current user is something other than <code>pi</code>, edit the control file with:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo nano /lib/systemd/system/restapi.service
+<p>The RestAPI is run by the <code>systemd</code> service control file <code>/lib/systemd/system/restapi.service</code>. The service runs as the <code>raspap-api</code> system user, which has no login shell and no home directory, and starts <code>uvicorn</code> with the Python interpreter of the virtual environment created during the RestAPI <a href="#installation">installation</a>:</p>
+<div class="language-py highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">[</span><span class="n">Unit</span><span class="p">]</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">Description</span><span class="o">=</span><span class="n">raspap</span><span class="o">-</span><span class="n">restapi</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">After</span><span class="o">=</span><span class="n">network</span><span class="o">.</span><span class="n">target</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">[</span><span class="n">Service</span><span class="p">]</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="hll"><span class="n">User</span><span class="o">=</span><span class="n">raspap</span><span class="o">-</span><span class="n">api</span>
+</span></span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">WorkingDirectory</span><span class="o">=/</span><span class="n">etc</span><span class="o">/</span><span class="n">raspap</span><span class="o">/</span><span class="n">api</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">LimitNOFILE</span><span class="o">=</span><span class="mi">4096</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="hll"><span class="n">ExecStart</span><span class="o">=/</span><span class="n">etc</span><span class="o">/</span><span class="n">raspap</span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="n">venv</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">uvicorn</span> <span class="n">main</span><span class="p">:</span><span class="n">app</span> <span class="o">--</span><span class="n">host</span> <span class="mf">0.0.0.0</span> <span class="o">--</span><span class="n">port</span> <span class="mi">8081</span>
+</span></span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">ExecStop</span><span class="o">=/</span><span class="nb">bin</span><span class="o">/</span><span class="n">kill</span> <span class="o">-</span><span class="n">HUP</span> <span class="err">$</span><span class="p">{</span><span class="n">MAINPID</span><span class="p">}</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">Restart</span><span class="o">=</span><span class="n">on</span><span class="o">-</span><span class="n">failure</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="n">RestartSec</span><span class="o">=</span><span class="mi">5</span><span class="n">s</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="p">[</span><span class="n">Install</span><span class="p">]</span>
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="n">WantedBy</span><span class="o">=</span><span class="n">multi</span><span class="o">-</span><span class="n">user</span><span class="o">.</span><span class="n">target</span>
 </span></code></pre></div>
-<p>Modify the <code>User</code> line to reflect your current user, if necessary:</p>
-<div class="language-py highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">[</span><span class="n">Unit</span><span class="p">]</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">Description</span><span class="o">=</span><span class="n">raspap</span><span class="o">-</span><span class="n">restapi</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">After</span><span class="o">=</span><span class="n">network</span><span class="o">.</span><span class="n">target</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="p">[</span><span class="n">Service</span><span class="p">]</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="hll"><span class="n">User</span><span class="o">=</span><span class="n">pi</span>
-</span></span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">WorkingDirectory</span><span class="o">=/</span><span class="n">etc</span><span class="o">/</span><span class="n">raspap</span><span class="o">/</span><span class="n">api</span>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">LimitNOFILE</span><span class="o">=</span><span class="mi">4096</span>
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">ExecStart</span><span class="o">=/</span><span class="n">usr</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">python3</span> <span class="o">-</span><span class="n">m</span> <span class="n">uvicorn</span> <span class="n">main</span><span class="p">:</span><span class="n">app</span> <span class="o">--</span><span class="n">host</span> <span class="mf">0.0.0.0</span> <span class="o">--</span><span class="n">port</span> <span class="mi">8081</span>
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">ExecStop</span><span class="o">=/</span><span class="nb">bin</span><span class="o">/</span><span class="n">kill</span> <span class="o">-</span><span class="n">HUP</span> <span class="err">$</span><span class="p">{</span><span class="n">MAINPID</span><span class="p">}</span>
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="n">Restart</span><span class="o">=</span><span class="n">on</span><span class="o">-</span><span class="n">failure</span>
-</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="n">RestartSec</span><span class="o">=</span><span class="mi">5</span><span class="n">s</span>
-</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="p">[</span><span class="n">Install</span><span class="p">]</span>
-</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">WantedBy</span><span class="o">=</span><span class="n">multi</span><span class="o">-</span><span class="n">user</span><span class="o">.</span><span class="n">target</span>
+<p>The service doesn't depend on the user who installed RaspAP, so there is no need to edit the <code>User</code> line for your own user. The API key is passed to the service by the drop-in file <code>/etc/systemd/system/restapi.service.d/raspap-env.conf</code>:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>[Service]
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>EnvironmentFile=-/etc/raspap/api/.env
 </span></code></pre></div>
-<p>Save and exit the file, then reload the daemon with <code>sudo systemctl daemon-reload</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <code>raspap-api</code> user cannot read some of the files that the API reports on. For this reason, the <code>/wireguard</code>, <code>/ddns</code> and <code>/openvpn/{config}</code> endpoints return empty values: the WireGuard configurations in <code>/etc/wireguard</code> and <code>/etc/ddclient.conf</code> may be read only by <code>root</code>, and the OpenVPN client configurations only by the web server user. The <code>/openvpn</code> endpoint still lists the OpenVPN configurations and the active one.</p>
+</div>
+<h3 id="earlier-installations">Earlier installations</h3>
+<p>Prior to RaspAP 3.5.10, the RestAPI's Python modules were installed outside a virtual environment, and the service ran as the <code>pi</code> user or as the user who ran the installer. Updating RaspAP from the <strong>About</strong> page or with the Quick installer's <a href="../../get-started/quick-installer/#-d-update"><code>--update</code></a> option copies the latest RestAPI code to <code>/etc/raspap/api</code>, creates an API key if <code>.env</code> doesn't have one and adds the drop-in file above. However, an update doesn't change the <code>User</code> or <code>ExecStart</code> lines of an existing <code>restapi.service</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Earlier releases accepted the key <code>insecure</code> when no API key was set. This key is no longer accepted. If you never set a key yourself, copy the key created by the update from the <strong>Settings</strong> tab to your API clients.</p>
+</div>
+<p>To move an earlier installation to the <code>raspap-api</code> user and a virtual environment, first update RaspAP as described above, then execute the following:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sudo apt-get install python3-venv
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sudo python3 -m venv /etc/raspap/api/venv
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>sudo /etc/raspap/api/venv/bin/pip install -r /etc/raspap/api/requirements.txt
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>sudo useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin raspap-api
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>sudo install -o root -g root -m 644 /var/www/html/installers/restapi.service /lib/systemd/system/restapi.service
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>sudo systemctl daemon-reload
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>sudo systemctl restart restapi.service
+</span></code></pre></div>
 <h2 id="docker-support">Docker support</h2>
 <p>The RestAPI is installed by default in RaspAP's <a href="../../get-started/docker/">Docker container</a>. This includes configuration of port <code>8081</code> used by the server to respond to client requests. Note that the API is also exposed on your system's WAN interface.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <p>The current status of the <code>restapi.service</code> is available on the <strong>RestAPI &gt; Status</strong> tab. This is generally the best starting point when diagnosing common problems, such as authorization errors. Note that the service records the most recent API queries, including the requesting IPv4 client address:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>raspberrypi python3[3033]: INFO: 192.168.0.102:58844 - "GET /clients/wlan0 HTTP/1.1" 200 OK
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>raspberrypi python[3033]: INFO: 192.168.0.102:58844 - "GET /clients/wlan0 HTTP/1.1" 200 OK
 </span></code></pre></div>
-<p>If a remote client is using an invalid API key, for example, this will appear as a <code>403 Forbidden</code> server response in the <strong>Status</strong> console. A successful response, like the one above, will return a <code>200 OK</code> code.</p>
+<p>If a remote client is using an invalid API key, for example, this will appear as a <code>403 Forbidden</code> server response in the <strong>Status</strong> console. The service also responds with <code>403 Forbidden</code> to every request if no API key is set in <code>/etc/raspap/api/.env</code>. A successful response, like the one above, will return a <code>200 OK</code> code.</p>
 <p>You may also obtain journal entries from the service by executing <code>journalctl -xeu restapi.service</code> from the shell.</p>
 <h2 id="discussions">Discussions</h2>
 <p>Questions or comments about using the RestAPI? Join the <a href="https://github.com/RaspAP/raspap-webgui/discussions/">discussion here</a>.</p></div>
@@ -2297,7 +2358,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 22, 2026 15:27:48 UTC">November 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 16:15:20 UTC">December 7, 2026</span>
   </span>
 
     
@@ -2319,6 +2380,11 @@
         <a href="https://github.com/billz" class="md-author" title="@billz">
           
           <img src="https://avatars.githubusercontent.com/u/229399?v=4&amp;size=72" alt="billz">
+        </a>
+      
+        <a href="https://github.com/officialasishkumar" class="md-author" title="@officialasishkumar">
+          
+          <img src="https://avatars.githubusercontent.com/u/87874775?v=4&amp;size=72" alt="officialasishkumar">
         </a>
       
         <a href="https://github.com/ruralmeltdown" class="md-author" title="@ruralmeltdown">
