@@ -59,14 +59,14 @@ often used with a private or self-hosted OpenVPN server.
  
 ![](https://user-images.githubusercontent.com/229399/113760359-68e75d80-9716-11eb-82ea-5ed1307e8496.png){: style="width:450px"}
 
-To use this method, upload an OpenVPN configuration file (.ovpn) with the certificate authority (CA) certficate, client certificate and client private key enclosed in tags as described above.
+To use this method, upload an OpenVPN configuration file (.ovpn) with the certificate authority (CA) certificate, client certificate and client private key enclosed in tags as described above.
 
 ### Encrypted private keys
 
 If the client private key in your configuration file is protected with a password, for example a key that begins with `-----BEGIN ENCRYPTED PRIVATE KEY-----`, OpenVPN needs this password to decrypt it. Without the password, the OpenVPN client fails to start. To provide it, follow these steps:
 
-1. Select **Certificates** as the authentication method.
-2. Enter the key's password in the **Private key password** field.
+1. If your provider also requires a username and password, enter them in the **Username** and **Password** fields.
+2. Select **Certificates** to display the **Private key password** field, and enter the key's password.
 3. Browse to your `.ovpn` file and choose **Save settings**.
 
 The password is saved together with the uploaded file, so it must be entered each time you upload a configuration file with an encrypted key. The field is optional and may be left empty for a key that isn't encrypted.
