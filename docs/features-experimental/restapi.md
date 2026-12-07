@@ -29,7 +29,7 @@ Install and enable RestAPI? [Y/n]:
 !!! tip "Tip"
     The RestAPI is enabled by default in RaspAP's [Docker container](../features-experimental/restapi.md#docker-support), so if you choose this option there is nothing more for you to do.
 
-The Python language is a requirement for the RestAPI. The Quick installer will detect if Python is not installed on your system and install it for you (Python 3 is installed by default on Raspberry Pi OS). In addition, Python's package manager `pip` will also be installed. The following Python packages are requirements for the RestAPI:
+The Python language is a requirement for the RestAPI. The Quick installer will detect if Python is not installed on your system and install it for you (Python 3 is installed by default on Raspberry Pi OS). In addition, the `python3-venv` package will be installed. The following Python packages are requirements for the RestAPI:
 
 ```
 fastapi
@@ -38,13 +38,17 @@ psutil
 python-dotenv
 ```
 
-!!! note "Note"
-    From Bookworm onwards, packages installed via `pip` must be installed into a Python Virtual Environment using `venv`. This has been introduced by the Python community, not by Raspberry Pi; see [PEP 668](https://peps.python.org/pep-0668/) for more details. The Python modules listed above are installed system-wide with the `--break-system-packages` flag.
+These packages are installed with `pip` into a Python virtual environment in `/etc/raspap/api/venv`, separate from the system's Python. The virtual environment is owned by `root`, so the RestAPI service can use it but cannot modify it.
 
-With the software requirements installed, the systemd `restapi.service` control file will be enabled on your system, as well as the RestAPI management UI: 
+!!! note "Note"
+    From Bookworm onwards, packages installed via `pip` must be installed into a Python Virtual Environment using `venv`. This has been introduced by the Python community, not by Raspberry Pi; see [PEP 668](https://peps.python.org/pep-0668/) for more details. Installing the RestAPI's packages in their own virtual environment meets this requirement, so the `--break-system-packages` flag is not used.
+
+With the software requirements installed, the installer creates the `raspap-api` system user that runs the service, creates a random [API key](#generate-an-api-key) and enables the systemd `restapi.service` control file, as well as the RestAPI management UI:
 
 ```
+Setting restapi service user to raspap-api
 Moving restapi systemd unit control file to /lib/systemd/system/
+Creating a RestAPI key
 Enabling RestAPI management option
 [ ✓ ok ]
 ```
@@ -55,16 +59,19 @@ Proceed with the Quick installer and accept the default ++y++ prompt to reboot y
 Following a reboot, the RestAPI service should be up and running. You may check and control its current state by visiting RaspAP's **&nbsp;:fontawesome-solid-puzzle-piece: RestAPI** administration page. The **Status** tab will display the operational status of the `restapi.service`.
 
 ### Generate an API key
-While the API server is operational, you must generate an API key to authenticate with the service before interacting with it. These steps are described below.
+Every request to the RestAPI must be authenticated with an API key; without a key, the service refuses all requests. The Quick installer creates a random 32-character key, so the **API Key** field on the **Settings** tab already holds a key after installation. You may replace it with a new key at any time, as described below.
 
 1. In the **API Key** field, use the magic icon :fontawesome-solid-wand-magic-sparkles: to generate a 32-character key.
-2. Alternatively, you may create your own key&#151;just be sure it's of a sufficient length and complexity.
+2. Alternatively, you may create your own key&#151;just be sure it's of a sufficient length and complexity. A key must be 8 to 128 characters long and may contain only letters, numbers and the characters `.` `_` `~` `+` `/` `=` `-`.
 3. Choose **Save settings**. Your API key is stored in `/etc/raspap/api/.env`.
 4. Copy your API key to the clipboard for use in the Authorization section.
 
 ![restapi-settings](https://github.com/RaspAP/raspap-webgui/assets/229399/07fd0203-0fec-4600-84f3-88dc013abcae){: style="width:520px"}
 
 The `restapi.service` will be automatically restarted when updating your API key. At this stage, you have a valid API key that may be used to authenticate with the RestAPI. This is described in the next section.
+
+!!! note "Note"
+    The `.env` file may be read only by `root` and RaspAP's web interface. Since the `raspap-api` user cannot read it, `systemd` passes the key to the service through the drop-in file described in the [Systemd service](#systemd-service) section.
 
 ### Authorization
 Now, click or tap the RestAPI docs :octicons-link-external-16: link to open the documentation in a new window. The API docs are fully interactive, meaning you may test any of the available endpoints and receive a valid server response. Begin by choosing the green **Authorize &nbsp;:fontawesome-solid-lock:** button, shown below:
@@ -98,42 +105,36 @@ The `/system` API endpoint responds to the above request with several key pieces
 {
   "hostname": "raspberrypi",
   "uptime": "up 23 hours, 2 minutes",
-  "systime": "Sun 10 Mar 11:11:11 CET 2024",
+  "systime": "Thu 10 Dec 11:11:11 CET 2026",
   "usedMemory": 35.46,
+  "usedDisk": 21.0,
   "processorCount": 4,
   "LoadAvg1Min": 0.14,
   "systemLoadPercentage": 3.5,
   "systemTemperature": 46.16,
   "hostapdStatus": 1,
-  "operatingSystem": "Debian GNU/Linux 12 (bookworm)",
-  "kernelVersion": "6.1.0-rpi4-rpi-v8",
-  "rpiRevision": "Pi 3 Model B"
+  "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+  "kernelVersion": "6.18.4+rpt-rpi-v8",
+  "rpiRevision": "Pi 3 Model B",
+  "raspapVersion": "3.6.0"
 }
 ```
 
 The `hostapdStatus` indicates the current state of the Linux `hostapd` service, which provides the AP or hotspot. You may copy this data to the clipboard or download it from the test console, if you wish.
 
 ## Systemd service
-During the RestAPI [installation](../features-experimental/restapi.md#installation), the Python modules installed by `pip` are stored in the current user's home directory. For the default `pi` user in Raspberry Pi OS, this path is `/home/pi/.local/bin`. In order for the `uvicorn` module to be found by Python, the `systemd` service control file specifies the `pi` user.
+The RestAPI is run by the `systemd` service control file `/lib/systemd/system/restapi.service`. The service runs as the `raspap-api` system user, which has no login shell and no home directory, and starts `uvicorn` with the Python interpreter of the virtual environment created during the RestAPI [installation](#installation):
 
-If your current user is something other than `pi`, edit the control file with:
-
-```
-sudo nano /lib/systemd/system/restapi.service
-```
-
-Modify the `User` line to reflect your current user, if necessary:
-
-``` py hl_lines="6"
+``` py hl_lines="6 9"
 [Unit]
 Description=raspap-restapi
 After=network.target
 
 [Service]
-User=pi
+User=raspap-api
 WorkingDirectory=/etc/raspap/api
 LimitNOFILE=4096
-ExecStart=/usr/bin/python3 -m uvicorn main:app --host 0.0.0.0 --port 8081
+ExecStart=/etc/raspap/api/venv/bin/python -m uvicorn main:app --host 0.0.0.0 --port 8081
 ExecStop=/bin/kill -HUP ${MAINPID}
 Restart=on-failure
 RestartSec=5s
@@ -142,7 +143,33 @@ RestartSec=5s
 WantedBy=multi-user.target
 ```
 
-Save and exit the file, then reload the daemon with `sudo systemctl daemon-reload`.
+The service doesn't depend on the user who installed RaspAP, so there is no need to edit the `User` line for your own user. The API key is passed to the service by the drop-in file `/etc/systemd/system/restapi.service.d/raspap-env.conf`:
+
+```
+[Service]
+EnvironmentFile=-/etc/raspap/api/.env
+```
+
+!!! note "Note"
+    The `raspap-api` user cannot read some of the files that the API reports on. For this reason, the `/wireguard`, `/ddns` and `/openvpn/{config}` endpoints return empty values: the WireGuard configurations in `/etc/wireguard` and `/etc/ddclient.conf` may be read only by `root`, and the OpenVPN client configurations only by the web server user. The `/openvpn` endpoint still lists the OpenVPN configurations and the active one.
+
+### Earlier installations
+Prior to RaspAP 3.5.10, the RestAPI's Python modules were installed outside a virtual environment, and the service ran as the `pi` user or as the user who ran the installer. Updating RaspAP from the **About** page or with the Quick installer's [`--update`](../get-started/quick-installer.md#-d-update) option copies the latest RestAPI code to `/etc/raspap/api`, creates an API key if `.env` doesn't have one and adds the drop-in file above. However, an update doesn't change the `User` or `ExecStart` lines of an existing `restapi.service`.
+
+!!! note "Note"
+    Earlier releases accepted the key `insecure` when no API key was set. This key is no longer accepted. If you never set a key yourself, copy the key created by the update from the **Settings** tab to your API clients.
+
+To move an earlier installation to the `raspap-api` user and a virtual environment, first update RaspAP as described above, then execute the following:
+
+```
+sudo apt-get install python3-venv
+sudo python3 -m venv /etc/raspap/api/venv
+sudo /etc/raspap/api/venv/bin/pip install -r /etc/raspap/api/requirements.txt
+sudo useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin raspap-api
+sudo install -o root -g root -m 644 /var/www/html/installers/restapi.service /lib/systemd/system/restapi.service
+sudo systemctl daemon-reload
+sudo systemctl restart restapi.service
+```
 
 ## Docker support
 The RestAPI is installed by default in RaspAP's [Docker container](../get-started/docker.md). This includes configuration of port `8081` used by the server to respond to client requests. Note that the API is also exposed on your system's WAN interface.
@@ -151,10 +178,10 @@ The RestAPI is installed by default in RaspAP's [Docker container](../get-starte
 The current status of the `restapi.service` is available on the **RestAPI > Status** tab. This is generally the best starting point when diagnosing common problems, such as authorization errors. Note that the service records the most recent API queries, including the requesting IPv4 client address:
 
 ```
-raspberrypi python3[3033]: INFO: 192.168.0.102:58844 - "GET /clients/wlan0 HTTP/1.1" 200 OK
+raspberrypi python[3033]: INFO: 192.168.0.102:58844 - "GET /clients/wlan0 HTTP/1.1" 200 OK
 ```
 
-If a remote client is using an invalid API key, for example, this will appear as a `403 Forbidden` server response in the **Status** console. A successful response, like the one above, will return a `200 OK` code.
+If a remote client is using an invalid API key, for example, this will appear as a `403 Forbidden` server response in the **Status** console. The service also responds with `403 Forbidden` to every request if no API key is set in `/etc/raspap/api/.env`. A successful response, like the one above, will return a `200 OK` code.
 
 You may also obtain journal entries from the service by executing `journalctl -xeu restapi.service` from the shell.
 
