@@ -102,7 +102,7 @@ RaspAP processes the values in the WireGuard **Settings** and **Peer** tabs and 
 The former is used to configure the local (server) side of the VPN tunnel. The latter peer configuration is generated as a QR code on the **Peer** tab. Clients such as mobile devices
 may scan the QR code to transfer `client.conf` and import it into an associated WireGuard client application.
 
-![](https://github.com/user-attachments/assets/112a72f5-9d89-41e9-bcc4-c6c2fdb337a1)
+![](../images/wg-peer.png){: style="width:640px"}
 
 The peer endpoint address may take the form of an IP address, hostname, or Dynamic DNS (DDNS) URL with the remote UDP port (`31820` is typical).
 
@@ -110,6 +110,27 @@ The peer endpoint address may take the form of an IP address, hostname, or Dynam
     For this release, a single peer configuration may be created. The ability to manage multiple peer configurations is on the project roadmap.
 
 Your peer will need to have WireGuard installed as well. For installing WireGuard on other systems, please see Wireguard's [website](https://www.wireguard.com/install/).
+
+#### Pre-shared key
+WireGuard's handshake is built on Curve25519, an elliptic curve key exchange. A sufficiently capable quantum computer could, in principle, break it. To guard against this, WireGuard has an
+optional 256-bit symmetric pre-shared key (PSK) that is mixed into the handshake. As WireGuard's developer [explains](https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html),
+when the PSK is shared over a secure channel, the security of the tunnel "comes down to breaking that 256-bit ChaCha20 key" rather than the elliptic curve exchange. This makes the tunnel
+resistant to attacks by quantum computers.
+
+To use a PSK with a manual configuration, enable **Use a pre-shared key** on the **Peer** tab and choose **Save settings**, as shown above.
+
+When you save, RaspAP generates a key with `wg genpsk`, unless one already exists, and stores it in `/etc/wireguard/wg-psk.key`. The same key is added as a `PresharedKey` to the `[Peer]` section of
+both `wg0.conf` and `client.conf`, so the QR code and downloaded `client.conf` include it. Saving again reuses the existing key.
+
+The current key is shown in a read-only field below the toggle. To replace it, click or tap the magic button :fontawesome-solid-wand-magic-sparkles: and choose **Save settings**. As with the keypairs, the
+new key is not written to your configuration files until you save. After changing the key, transfer the new peer configuration to your device again, or the handshake will fail.
+
+To stop using a PSK, disable **Use a pre-shared key** and choose **Save settings**. This removes the `PresharedKey` line from both configurations and deletes the key file. Disabling the peer
+also deletes the key.
+
+!!! warning "Attention"
+    The PSK protects the tunnel only if an attacker can't get it. Anyone who can read `client.conf` or scan its QR code has the PSK as well as the peer private key. Transfer the peer configuration to your
+    device over a trusted connection, for example by scanning the QR code in person or downloading `client.conf` on your local network, rather than sending it by email or chat.
 
 ## Tunneling traffic
 RaspAP uses WireGuard's `PostUp` and `PostDown` firewall rules to forward traffic from the `wg0` interface to your configured wireless interface.
