@@ -1454,6 +1454,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#pre-shared-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pre-shared key
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2090,6 +2101,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#pre-shared-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pre-shared key
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2274,13 +2296,30 @@ remove a server or peer configuration entirely, disable the desired toggle and <
 <p>RaspAP processes the values in the WireGuard <strong>Settings</strong> and <strong>Peer</strong> tabs and creates two configurations for you: <code>wg0.conf</code> and <code>client.conf</code>.
 The former is used to configure the local (server) side of the VPN tunnel. The latter peer configuration is generated as a QR code on the <strong>Peer</strong> tab. Clients such as mobile devices
 may scan the QR code to transfer <code>client.conf</code> and import it into an associated WireGuard client application.</p>
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="https://github.com/user-attachments/assets/112a72f5-9d89-41e9-bcc4-c6c2fdb337a1" data-desc-position="bottom"><img alt="" src="https://github.com/user-attachments/assets/112a72f5-9d89-41e9-bcc4-c6c2fdb337a1"></a></p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../images/wg-peer.png" data-desc-position="bottom"><img alt="" src="../../images/wg-peer.png" style="width:640px"></a></p>
 <p>The peer endpoint address may take the form of an IP address, hostname, or Dynamic DNS (DDNS) URL with the remote UDP port (<code>31820</code> is typical).</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>For this release, a single peer configuration may be created. The ability to manage multiple peer configurations is on the project roadmap.</p>
 </div>
 <p>Your peer will need to have WireGuard installed as well. For installing WireGuard on other systems, please see Wireguard's <a href="https://www.wireguard.com/install/">website</a>.</p>
+<h4 id="pre-shared-key">Pre-shared key</h4>
+<p>WireGuard's handshake is built on Curve25519, an elliptic curve key exchange. A sufficiently capable quantum computer could, in principle, break it. To guard against this, WireGuard has an
+optional 256-bit symmetric pre-shared key (PSK) that is mixed into the handshake. As WireGuard's developer <a href="https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html">explains</a>,
+when the PSK is shared over a secure channel, the security of the tunnel "comes down to breaking that 256-bit ChaCha20 key" rather than the elliptic curve exchange. This makes the tunnel
+resistant to attacks by quantum computers.</p>
+<p>To use a PSK with a manual configuration, enable <strong>Use a pre-shared key</strong> on the <strong>Peer</strong> tab and choose <strong>Save settings</strong>, as shown above.</p>
+<p>When you save, RaspAP generates a key with <code>wg genpsk</code>, unless one already exists, and stores it in <code>/etc/wireguard/wg-psk.key</code>. The same key is added as a <code>PresharedKey</code> to the <code>[Peer]</code> section of
+both <code>wg0.conf</code> and <code>client.conf</code>, so the QR code and downloaded <code>client.conf</code> include it. Saving again reuses the existing key.</p>
+<p>The current key is shown in a read-only field below the toggle. To replace it, click or tap the magic button <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="m263.4-27 14.8 36.8L315 24.6c3 1.2 5 4.2 5 7.4s-2 6.2-5 7.4l-36.8 14.8L263.4 91c-1.2 3-4.2 5-7.4 5s-6.2-2-7.4-5l-14.8-36.8L197 39.4c-3-1.2-5-4.2-5-7.4s2-6.2 5-7.4l36.8-14.8L248.6-27c1.2-3 4.2-5 7.4-5s6.2 2 7.4 5M110.7 41.7l21.5 50.1 50.1 21.5c5.9 2.5 9.7 8.3 9.7 14.7s-3.8 12.2-9.7 14.7l-50.1 21.5-21.5 50.1c-2.5 5.9-8.3 9.7-14.7 9.7s-12.2-3.8-14.7-9.7l-21.5-50.1-50.1-21.5C3.8 140.2 0 134.4 0 128s3.8-12.2 9.7-14.7l50.1-21.5 21.5-50.1C83.8 35.8 89.6 32 96 32s12.2 3.8 14.7 9.7M464 304c6.4 0 12.2 3.8 14.7 9.7l21.5 50.1 50.1 21.5c5.9 2.5 9.7 8.3 9.7 14.7s-3.8 12.2-9.7 14.7l-50.1 21.5-21.5 50.1c-2.5 5.9-8.3 9.7-14.7 9.7s-12.2-3.8-14.7-9.7l-21.5-50.1-50.1-21.5c-5.9-2.5-9.7-8.3-9.7-14.7s3.8-12.2 9.7-14.7l50.1-21.5 21.5-50.1c2.5-5.9 8.3-9.7 14.7-9.7M460 0c11 0 21.6 4.4 29.5 12.2l42.3 42.3C539.6 62.4 544 73 544 84s-4.4 21.6-12.2 29.5l-88.2 88.2-101.3-101.3 88.2-88.2C438.4 4.4 449 0 460 0M44.2 398.5l264.2-264.2 101.3 101.3-264.2 264.2C137.6 507.6 127 512 116 512s-21.6-4.4-29.5-12.2l-42.3-42.3C36.4 449.6 32 439 32 428s4.4-21.6 12.2-29.5"></path></svg></span> and choose <strong>Save settings</strong>. As with the keypairs, the
+new key is not written to your configuration files until you save. After changing the key, transfer the new peer configuration to your device again, or the handshake will fail.</p>
+<p>To stop using a PSK, disable <strong>Use a pre-shared key</strong> and choose <strong>Save settings</strong>. This removes the <code>PresharedKey</code> line from both configurations and deletes the key file. Disabling the peer
+also deletes the key.</p>
+<div class="admonition warning">
+<p class="admonition-title">Attention</p>
+<p>The PSK protects the tunnel only if an attacker can't get it. Anyone who can read <code>client.conf</code> or scan its QR code has the PSK as well as the peer private key. Transfer the peer configuration to your
+device over a trusted connection, for example by scanning the QR code in person or downloading <code>client.conf</code> on your local network, rather than sending it by email or chat.</p>
+</div>
 <h2 id="tunneling-traffic">Tunneling traffic</h2>
 <p>RaspAP uses WireGuard's <code>PostUp</code> and <code>PostDown</code> firewall rules to forward traffic from the <code>wg0</code> interface to your configured wireless interface.
 In the example below, the default AP interface <code>wlan0</code> is used: </p>
@@ -2342,7 +2381,7 @@ WireGuard isn't a chatty protocol. For the most part, it only transmits data whe
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 22, 2026 15:27:48 UTC">November 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 16:16:37 UTC">December 20, 2026</span>
   </span>
 
     
